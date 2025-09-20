@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, Pressable } from "react-native";
 import { Card, Text, Chip } from "react-native-paper";
-import { BirdData } from "../index";
+import { BirdData } from "../app/index";
 
 interface BirdCardProps {
   bird: BirdData;

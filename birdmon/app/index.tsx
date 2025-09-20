@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { Text, FAB, Button } from "react-native-paper";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import BirdCard from "./components/BirdCard";
+import BirdCard from "../components/BirdCard";
 
 export interface BirdData {
   id: string;
@@ -19,6 +19,12 @@ export default function Index() {
   useEffect(() => {
     loadBirds();
   }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      loadBirds();
+    }, [])
+  );
 
   const loadBirds = async () => {
     try {

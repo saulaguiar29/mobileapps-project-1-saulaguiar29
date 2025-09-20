@@ -1,11 +1,13 @@
 import React, { useState, useRef } from "react";
 import { View, StyleSheet, Alert } from "react-native";
-import { Text, Button, TextInput, Card } from "react-native-paper";
+import { Text, Button } from "react-native-paper";
 import { CameraView, CameraType, useCameraPermissions } from "expo-camera";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BirdData } from "./index";
+import CameraViewComponent from "../components/CameraViewComponent";
+import ImagePreviewForm from "../components/ImagePreviewForm";
 
 export default function Camera() {
   const [facing, setFacing] = useState<CameraType>("back");
@@ -62,7 +64,7 @@ export default function Camera() {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [3, 4],
       quality: 0.8,
@@ -92,9 +94,12 @@ export default function Camera() {
         location: location.trim() || undefined,
       };
 
+      // Get existing birds from AsyncStorage
       const existingBirds = await AsyncStorage.getItem("birds");
       const birds = existingBirds ? JSON.parse(existingBirds) : [];
       birds.push(newBird);
+
+      // Save back to AsyncStorage
       await AsyncStorage.setItem("birds", JSON.stringify(birds));
 
       Alert.alert(
@@ -116,88 +121,32 @@ export default function Camera() {
     setLocation("");
   };
 
+  // Show the image preview form if we have a captured image
   if (capturedImage) {
     return (
-      <View style={styles.container}>
-        <Card style={styles.previewCard}>
-          <Card.Cover
-            source={{ uri: capturedImage }}
-            style={styles.previewImage}
-          />
-          <Card.Content style={styles.formContainer}>
-            <TextInput
-              label="Bird Name *"
-              value={birdName}
-              onChangeText={setBirdName}
-              mode="outlined"
-              style={styles.input}
-            />
-            <TextInput
-              label="Location (Optional)"
-              value={location}
-              onChangeText={setLocation}
-              mode="outlined"
-              style={styles.input}
-            />
-          </Card.Content>
-        </Card>
-
-        <View style={styles.buttonContainer}>
-          <Button
-            mode="outlined"
-            onPress={retake}
-            style={styles.button}
-            disabled={isSaving}
-          >
-            Retake
-          </Button>
-          <Button
-            mode="contained"
-            onPress={saveBird}
-            style={styles.button}
-            loading={isSaving}
-            disabled={isSaving}
-          >
-            Save to Collection
-          </Button>
-        </View>
-      </View>
+      <ImagePreviewForm
+        imageUri={capturedImage}
+        birdName={birdName}
+        location={location}
+        isSaving={isSaving}
+        onBirdNameChange={setBirdName}
+        onLocationChange={setLocation}
+        onSave={saveBird}
+        onRetake={retake}
+      />
     );
   }
 
+  // Show the camera view
   return (
     <View style={styles.container}>
-      <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
-        <View style={styles.cameraButtonContainer}>
-          <Button
-            mode="contained"
-            onPress={toggleCameraFacing}
-            style={styles.cameraButton}
-            icon="camera-flip"
-          >
-            Flip
-          </Button>
-        </View>
-      </CameraView>
-
-      <View style={styles.bottomControls}>
-        <Button
-          mode="outlined"
-          onPress={pickImage}
-          style={styles.controlButton}
-          icon="image"
-        >
-          Import
-        </Button>
-        <Button
-          mode="contained"
-          onPress={takePicture}
-          style={[styles.controlButton, styles.captureButton]}
-          icon="camera"
-        >
-          Capture
-        </Button>
-      </View>
+      <CameraViewComponent
+        facing={facing}
+        cameraRef={cameraRef}
+        onToggleFacing={toggleCameraFacing}
+        onTakePicture={takePicture}
+        onPickImage={pickImage}
+      />
     </View>
   );
 }
@@ -210,50 +159,5 @@ const styles = StyleSheet.create({
   message: {
     textAlign: "center",
     paddingBottom: 10,
-  },
-  camera: {
-    flex: 1,
-  },
-  cameraButtonContainer: {
-    position: "absolute",
-    top: 20,
-    right: 20,
-  },
-  cameraButton: {
-    backgroundColor: "rgba(76, 175, 80, 0.8)",
-  },
-  bottomControls: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    padding: 20,
-    backgroundColor: "#fff",
-  },
-  controlButton: {
-    flex: 1,
-    marginHorizontal: 10,
-  },
-  captureButton: {
-    backgroundColor: "#4CAF50",
-  },
-  previewCard: {
-    margin: 15,
-    flex: 1,
-  },
-  previewImage: {
-    height: 300,
-  },
-  formContainer: {
-    padding: 15,
-  },
-  input: {
-    marginBottom: 15,
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    padding: 15,
-    gap: 15,
-  },
-  button: {
-    flex: 1,
   },
 });
